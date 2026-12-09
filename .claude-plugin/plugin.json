@@ -1,0 +1,10 @@
+{
+  "name": "reelkit",
+  "description": "Write a script, get a finished explainer reel: one-take voice with word timing, kinetic headline captions, real-UI Manim motion graphics, music, sound effects and a -14 LUFS export",
+  "version": "0.1.0",
+  "author": { "name": "jayahareeswarreddy", "url": "https://github.com/jayahareeswarreddy" },
+  "homepage": "https://github.com/jayahareeswarreddy/reelkit",
+  "repository": "https://github.com/jayahareeswarreddy/reelkit",
+  "license": "MIT",
+  "keywords": ["manim", "reels", "shorts", "explainer-video", "motion-graphics", "kinetic-typography", "agent-skills"]
+}

@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# render and run output
+media/
+build/
+audio/
+timings.json
+music.wav
+cover.png
+cover.jpg
+*.mp4
+*.mkv
+*.wav
+# agent tool state
+.owia/
+.attempts/
+!docs/cover.jpg

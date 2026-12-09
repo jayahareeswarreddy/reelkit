@@ -1,0 +1,12 @@
+{
+  "name": "reelkit",
+  "description": "Explainer reels from a script",
+  "owner": { "name": "jayahareeswarreddy" },
+  "plugins": [
+    {
+      "name": "reelkit",
+      "source": "./",
+      "description": "Turns narration and a few Manim scenes into a finished 1080x1920 explainer reel"
+    }
+  ]
+}
