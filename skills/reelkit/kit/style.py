@@ -1,5 +1,6 @@
 """Look of reelkit videos (v2): palette, text, the plot canvas, real-UI pieces (card, window, terminal, browser,
-chip, comment box), a value row with one shared baseline, and the question sticker + pill ending (save_cta).
+chip, comment box), a value row with one shared baseline, and the poll-card ending (poll; save_cta is the
+older sticker + pill).
 
     from kit.style import *          # also does `from manim import *`
     T = init(__file__)               # frame setup + timings.json of the video's folder
@@ -120,6 +121,38 @@ def save_cta(sticker="SAVE THIS", text="Follow me for more", y=ROW_Y):
     VGroup(save, cta).arrange(RIGHT, buff=0.25).move_to(UP * y)
     save.rotate(-0.08)
     return save, cta
+
+
+def poll(question, options, w=6.8, label="QUESTION FOR YOU"):
+    """the ending's answer choices: a poll card like an Instagram poll sticker. A small label, the question in bold,
+    then one row per option with a letter badge. Neutral colours (the UI palette), one accent on the badges.
+    Returns VGroup(card, label, question, rows); rows[i] is option i (reveal them one by one, Indicate one when the
+    voice names it); rows[i][0] is its background: outline that one (rows[i][0].animate.set_stroke(ACCENT, 2)), not
+    the whole row, or the text gets an outline too. Never mark the right answer.
+    Keep options short (1-4 words) so each fits one row. A long question wraps onto two lines."""
+    q = ui(question, 30, FG, True)
+    if q.width > w - 0.9:                     # too long for one line: wrap onto two balanced lines, don't shrink
+        words = question.split()
+        best = min(range(1, len(words)), key=lambda k: abs(len(" ".join(words[:k])) - len(" ".join(words[k:]))))
+        q = VGroup(ui(" ".join(words[:best]), 30, FG, True), ui(" ".join(words[best:]), 30, FG, True))             .arrange(DOWN, buff=0.12)
+        if q.width > w - 0.9:
+            q.scale_to_fit_width(w - 0.9)
+    lab = ui(label, 18, DIM, True)
+    rows = VGroup()
+    for k, o in enumerate(options):
+        bg = RoundedRectangle(corner_radius=0.32, width=w - 0.7, height=0.78).set_fill("#1D2027", 1)             .set_stroke(LINE, 1.2)
+        badge = VGroup(Circle(0.22).set_fill(ACCENT, 0.18).set_stroke(ACCENT, 1.2),
+                       ui("ABCDEF"[k], 20, ACCENT, True))
+        badge[1].move_to(badge[0])
+        badge.move_to(bg).align_to(bg, LEFT).shift(RIGHT * 0.25)
+        t = ui(o, 24, FG, True).next_to(badge, RIGHT, buff=0.25)
+        rows.add(VGroup(bg, badge, t))
+    rows.arrange(DOWN, buff=0.2)
+    body = VGroup(lab, q, rows).arrange(DOWN, buff=0.32)
+    body[1].shift(UP * 0.05)
+    c = card(w, body.height + 0.9)
+    body.move_to(c[1])
+    return VGroup(c, lab, q, rows)
 
 
 def loop_ring(items, r=2.0, c=None, size=32):

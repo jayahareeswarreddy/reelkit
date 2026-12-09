@@ -13,7 +13,7 @@ Run `python <skill dir>/doctor.py` once on a new machine: it checks ffmpeg, Mani
 
 **Structure**
 - **Intro = the FIRST spoken sentence names the topic**, over a big title card with the topic's name ("Meet the API, the invisible waiter behind every app on your phone."). Never open with a scenario ("Every time you check the weather…") even if the name comes later. Write new wording for every reel; `openings_endings.md` has patterns and a log to keep them unique.
-- **Ending = a question for the viewers, acted out.** Say it ("Now, a question for you…"), show the case on screen, give the answer choices (`save_cta("QUESTION", "200 / 404 / 500?")`), and type a placeholder into a comment box (`comment_box()` + `self.type_in("my answer: ", anchor)`). Never type the real answer. A case with a trap gets the most comments.
+- **Ending = a question for the viewers, acted out.** Say it ("Now, a question for you…"), show the case on screen, give the answer choices in a poll card (`poll("Which code comes back?", ["200", "404", "500"])`), and type a placeholder into a comment box (`comment_box()` + `self.type_in("my answer: ", anchor)`). Never type the real answer. A case with a trap gets the most comments.
 - **40-45 s**, about 110-130 words. The voice is `en-US-AndrewMultilingualNeural` at `+18%` (about 190 words a minute), recorded as one continuous take.
 - **Analogy, then the technical definition** in one plain sentence ("Technically, an API is…"), then show it with real computations or real calls: sklearn fits, numpy, a real HTTP request to a local server. Never invent a number. If the data is made up for illustration, say "real fits" or "real calls", not "real data".
 
@@ -61,12 +61,13 @@ T = init(__file__)                       # 9:16 frame, 30 fps, timings.json
 | `window(w, h, title, light)` | App window with the three dots and a title; `win[2]` is the body anchor |
 | `terminal([(text, color), ...], title)` / `browser(url)` | A terminal, or a browser with the address in a pill |
 | `chip(text, color)` / `ui(text, size, color, bold)` | Status pill / UI text |
+| `poll(question, options, label)` | The ending's answer choices: a poll card (small label, bold question that wraps onto two lines when long, one row per option with an A/B/C badge, neutral colours). Returns `VGroup(card, label, question, rows)`; outline `rows[i][0]` to highlight one |
 | `comment_box()` | Returns `(panel, input_anchor)` for the acted-out ending |
 | `enter(mob)` | Default entrance: rise and settle with an ease-out |
 | `txt`, `box`, `bubble`, `glow` | Mono text, rounded boxes, pills, a soft neon stroke |
 | `Q(u, v)`, `canvas()`, `axis_labels()` | A 6.6×6.6 plot square centred at (0, 0.6), `u, v ∈ [-1.1, 1.1]`; write your own `P()` on top for data units |
 | `value_row(groups, x, y, size)` | A stats row built as one Text so every word shares a baseline; `row[i]` is group i |
-| `save_cta(sticker, text, y)` | A tilted sticker + a pill, e.g. `save_cta("QUESTION", "A / B / C?")` |
+| `save_cta(sticker, text, y)` | A tilted sticker + a pill, e.g. `save_cta("EXAM TIP", "Comment SIGMOID")`. For a question's answer choices use `poll()` |
 | `loop_ring`, `scrim` | A clockwise loop of labels; a dark veil over the plot |
 | `STAGE_TOP`, `ROW_Y` | 4.2 (captions above it) and −3.45 (the row under the stage) |
 

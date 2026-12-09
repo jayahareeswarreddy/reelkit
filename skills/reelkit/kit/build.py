@@ -222,23 +222,33 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
               f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
               f":offset={m['target_offset']}:linear=true")
         fonts = os.path.relpath(FONTS, self.here).replace("\\", "/")
-        def encode(coder):
-            self.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", "build/joined.mkv", "-i", "build/mixed.wav",
-                      "-map", "0:v", "-map", "1:a", "-vf", f"ass=build/captions.ass:fontsdir={fonts}", "-af", ln,
+        # audio first, on its own (seconds): ffmpeg 9.1's twoloop AAC coder can abort ("Assertion diff >= 0 &&
+        # diff <= 120 failed at aacenc.c") on some loudness-normalised mixes; then the "fast" coder encodes the same
+        # audio fine ("nmr" hangs, so never that). Doing it apart keeps a retry from re-running the video encode
+        def audio(coder):
+            self.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", "build/mixed.wav", "-af", ln,
+                      "-c:a", "aac", "-aac_coder", coder, "-b:a", "192k", "-ar", "48000", "build/audio.m4a"])
+        try:
+            audio("twoloop")
+        except subprocess.CalledProcessError:
+            print("twoloop AAC encode failed, retrying with -aac_coder fast")
+            audio("fast")
+        def video():
+            self.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", "build/joined.mkv", "-i", "build/audio.m4a",
+                      "-map", "0:v", "-map", "1:a", "-vf", f"ass=build/captions.ass:fontsdir={fonts}",
                       # final: an 8 Mbps target (not CRF 18) drives x264 to QP ~1, near lossless, so Instagram's
                       # re-encode starts from the cleanest glow lines and gradients. Flat graphics still land near
                       # 1-2 Mbps: x264 won't pad, so a low bitrate here is expected, not a fault
                       "-c:v", "libx264", *(["-crf", "23", "-preset", "fast"] if self.draft else
                                            ["-b:v", FINAL_KBPS, "-maxrate", "12M", "-bufsize", "16M", "-preset", "slow"]),
-                      "-pix_fmt", "yuv420p", "-c:a", "aac", "-aac_coder", coder, "-b:a", "192k", "-ar", "48000",
-                      "-movflags", "+faststart", "build/nocover.mp4"])
+                      "-pix_fmt", "yuv420p", "-c:a", "copy", "-shortest", "-movflags", "+faststart", "build/nocover.mp4"])
         try:
-            encode("twoloop")
+            video()
         except subprocess.CalledProcessError:
-            # ffmpeg 9.1's twoloop coder can abort ("Assertion diff >= 0 && diff <= 120 failed at aacenc.c") on some
-            # loudness-normalised mixes; the "fast" coder encodes the same audio fine ("nmr" hangs, so never that)
-            print("twoloop AAC encode failed, retrying with -aac_coder fast")
-            encode("fast")
+            # ffmpeg 9.1 sometimes crashes in this step (exit 0xDFABA7BB, no message) and the identical command
+            # passes on the next run; one retry, and a second failure still stops the build
+            print("video encode crashed, retrying once")
+            video()
         # the cover as the MP4's thumbnail too (attached picture), and cover.jpg for uploads
         self.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", "cover.png", "-q:v", "2", "cover.jpg"])
         self.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", "build/nocover.mp4", "-i", "cover.jpg",

@@ -82,16 +82,15 @@ class S3_End(Beat):
     KEY, I = "S3_End", 3
 
     def construct(self):
-        case = card(6.8, 1.3).move_to(UP * 2.4)
-        case.add(ui("Q: the case to solve", 28, FG, True).move_to(case[1]))
+        pl = poll("The case to solve?", ["Option one", "Option two", "Option three"]).move_to(UP * 1.2)
+        card_, lab, q, rows = pl
         self.sfx("pop", pitch=1.3)
-        self.play(enter(case))
-        save, cta = save_cta("QUESTION", "A / B / C?", y=0.6)
+        self.play(enter(VGroup(card_, lab, q)))
         self.until("question")
-        self.sfx("pop", pitch=1.2)
-        self.play(FadeIn(save, scale=1.6), FadeIn(cta, shift=UP * 0.3), run_time=0.4)
+        self.sfx_run("pop", len(rows), 0.45)
+        self.play(LaggedStart(*[FadeIn(r, shift=UP * 0.15) for r in rows], lag_ratio=0.25), run_time=0.45)
         panel, anchor = comment_box()
-        panel.move_to(DOWN * 2.2)
+        panel.next_to(pl, DOWN, buff=0.4)
         self.play(enter(panel))
         self.type_in("my answer: ", anchor, 24, DIM)     # act out the comment; never type the real answer
         self.finish()
