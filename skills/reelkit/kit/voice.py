@@ -6,6 +6,8 @@ and no silent gaps. Each scene is cut at the midpoint of the pause before its fi
 In the video's voice.py:
     SCRIPT = {"S0_Intro": "Meet the API, the invisible waiter behind every app.", ...}
     from kit.voice import run; run(SCRIPT, __file__)
+
+After recording, kit/pron.py has Whisper listen back and lists mispronounced words (pronunciation.txt).
 """
 import asyncio, json, pathlib, re, subprocess
 import edge_tts
@@ -16,6 +18,7 @@ END_HOLD = 0.9  # seconds kept after the last word, so the ending can land
 
 # Pronunciation fixes: captions keep the original text, the voice gets these.
 SAY = {"RAG": "rag", "Qdrant": "Quadrant"}  # say "rag" as a word, not "R-A-G"
+# Code read aloud ("GET slash weather") mumbles: reword it as plain speech instead of adding it here.
 
 
 def spoken(text, say):
@@ -48,7 +51,7 @@ async def synth(text, voice, rate, tries=5):
             await asyncio.sleep(2 * (k + 1))
 
 
-def run(script, voice_file, voice=VOICE, rate=RATE, say=None, end_hold=END_HOLD):
+def run(script, voice_file, voice=VOICE, rate=RATE, say=None, end_hold=END_HOLD, check=True):
     here = pathlib.Path(voice_file).parent
     say = {**SAY, **(say or {})}
     out = here / "audio"
@@ -92,3 +95,7 @@ def run(script, voice_file, voice=VOICE, rate=RATE, say=None, end_hold=END_HOLD)
         print(f"{n}: {b - a:.2f}s, {len(ws)} words")
     (here / "timings.json").write_text(json.dumps(data, indent=1))
     print("total", round(cuts[-1], 2), "s")
+    if check:   # Whisper listens back and lists words it heard differently (kit/pron.py)
+        from kit import pron
+        also = {norm(v): norm(k) for k, v in say.items() if " " not in v}
+        pron.check([(out / f"{n}.wav", spoken(script[n], say)) for n in names], also, here / "pronunciation.txt")

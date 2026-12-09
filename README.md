@@ -12,7 +12,7 @@ The demo above is [`examples/demo`](skills/reelkit/examples/demo), built by reel
 
 ## What it does
 
-1. **Voice in one take.** The whole script is spoken in a single [edge-tts](https://github.com/rany2/edge-tts) call, so the voice flows from line to line, then it is cut into scenes at the pauses. Every word gets a timestamp (`timings.json`).
+1. **Voice in one take.** The whole script is spoken in a single [edge-tts](https://github.com/rany2/edge-tts) call, so the voice flows from line to line, then it is cut into scenes at the pauses. Every word gets a timestamp (`timings.json`). Then a **pronunciation check** has Whisper listen to each scene and lists any word it heard differently ("GET" heard as "git", "crashed" as "crash"), so you fix it before rendering.
 2. **Scenes that wait for words.** `self.until("timed")` waits for a word in the narration, so animation lands exactly on the voice. Each scene starts from the previous scene's last frame, so there are no visible cuts.
 3. **Kinetic headline captions.** The spoken phrase builds word by word at the top of the frame. Each word blurs in, earlier words settle to grey, and key terms switch to an italic serif inside a blue selection box with handles. Captions recolour themselves in light sections.
 4. **Real-UI building blocks.** App windows, a terminal, a browser bar, cards with soft shadows, status chips and a comment box, in dark and light versions, plus a circle wipe between them.
@@ -100,6 +100,7 @@ tests/                captions, colours, voice helpers, scaffolder (no Manim nee
 
 - The voice uses Microsoft's online neural voices through edge-tts, so `voice.py` needs a network connection. Everything else runs locally.
 - Scene fonts default to Consolas and Segoe UI on Windows, Menlo and Helvetica Neue on macOS, and DejaVu on Linux. Set `REELKIT_MONO_FONT` and `REELKIT_UI_FONT` to use others.
+- The pronunciation check needs `pip install faster-whisper` (the model downloads once, then runs offline). Without it, `voice.py` prints a note and skips the check.
 - Tests: `python -m unittest discover -s tests -v`.
 
 ## License

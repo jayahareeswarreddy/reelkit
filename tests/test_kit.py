@@ -104,6 +104,33 @@ class Voice(unittest.TestCase):
         self.assertEqual(voice.norm("Here’s,"), "here's")
 
 
+
+class Pronunciation(unittest.TestCase):
+    """kit/pron.compare(): script words vs what Whisper heard (no Whisper needed for these)."""
+
+    def setUp(self):
+        from kit import pron
+        self.compare = pron.compare
+
+    def test_a_clean_take_has_no_flags(self):
+        self.assertEqual(self.compare(["The", "server", "answers"], [("The", 0.9), ("server", 0.95), ("answers.", 0.9)]), [])
+
+    def test_a_changed_word_is_flagged(self):
+        flags = self.compare(["a", "crashed", "server"], [("a", 0.9), ("crash", 0.9), ("server", 0.9)])
+        self.assertEqual([(f[0], f[1]) for f in flags], [("crashed", "crash")])
+
+    def test_digits_compounds_and_respellings_pass(self):
+        self.assertEqual(self.compare(["twenty", "six", "degrees"], [("26", 0.9), ("degrees", 0.9)]), [])
+        self.assertEqual(self.compare(["open", "localhost", "now"], [("open", 0.9), ("local", 0.9), ("host", 0.9),
+                                                                      ("now", 0.9)]), [])
+        self.assertEqual(self.compare(["say", "rag", "here"], [("say", 0.9), ("RAG", 0.9), ("here", 0.9)],
+                                      also={"rag": "rag"}), [])
+
+    def test_a_barely_heard_word_is_flagged_but_short_words_are_not(self):
+        flags = self.compare(["a", "slash", "key"], [("a", 0.05), ("slash", 0.05), ("key", 0.9)])
+        self.assertEqual([f[0] for f in flags], ["slash"])
+
+
 class Scaffold(unittest.TestCase):
     def test_new_video_fills_every_placeholder(self):
         tmp = pathlib.Path(tempfile.mkdtemp())
