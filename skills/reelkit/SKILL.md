@@ -1,6 +1,6 @@
 ---
 name: reelkit
-description: Make a 40-45 s vertical (1080x1920) explainer reel or short with Manim, in a modern motion-graphics style - the topic named in the first sentence, kinetic headline captions at the top, real-UI visuals (app windows, terminal, browser, cards) that change every sentence, a fast one-take voiceover with word-level sync, music and sound effects, a question for the viewers acted out in a comment box. Use when the user asks for an explainer reel, short, TikTok or YouTube Short about a tech, AI/ML or developer topic, "the next episode", or a re-render of one.
+description: Make a 40-45 s vertical (1080x1920) explainer reel or short with Remotion (UI and concept reels) or Manim (maths and ML plots), in a modern motion-graphics style - the topic named in the first sentence, kinetic headline captions at the top, real-UI visuals (app windows, terminal, browser, cards) that change every sentence, a one-take voiceover with word-level sync, music and sound effects, a question for the viewers acted out in a comment box. Use when the user asks for an explainer reel, short, TikTok or YouTube Short about a tech, AI/ML or developer topic, "the next episode", or a re-render of one.
 ---
 
 # reelkit
@@ -12,9 +12,9 @@ Run `python <skill dir>/doctor.py` once on a new machine: it checks ffmpeg, Mani
 ## Style rules
 
 **Structure**
-- **Intro = the FIRST spoken sentence names the topic**, over a big title card with the topic's name ("Meet the API, the invisible waiter behind every app on your phone."). Never open with a scenario ("Every time you check the weather…") even if the name comes later. Write new wording for every reel; `openings_endings.md` has patterns and a log to keep them unique.
+- **Intro = the FIRST spoken sentence is a strong question that names the topic** ("Can vibe coding really build you an app?"), shown big on the title card and answered in the next sentence. Use a different question form every reel (`openings_endings.md` lists them, with a log to keep them unique). Never open with a scenario ("Every time you check the weather…") even if the name comes later.
 - **Ending = a question for the viewers, acted out.** Say it ("Now, a question for you…"), show the case on screen, give the answer choices in a poll card (`poll("Which code comes back?", ["200", "404", "500"])`), and type a placeholder into a comment box (`comment_box()` + `self.type_in("my answer: ", anchor)`). Never type the real answer. A case with a trap gets the most comments.
-- **40-45 s**, about 110-130 words. The voice is `en-US-AndrewMultilingualNeural` at `+18%` (about 190 words a minute), recorded as one continuous take.
+- **40-45 s**, about 110-130 words. The voice is `en-US-AndrewNeural` at normal speed `+0%` (about 180 words a minute, easy for beginners), recorded as one continuous take.
 - **Analogy, then the technical definition** in one plain sentence ("Technically, an API is…"), then show it with real computations or real calls: sklearn fits, numpy, a real HTTP request to a local server. Never invent a number. If the data is made up for illustration, say "real fits" or "real calls", not "real data".
 
 **Look**
@@ -26,7 +26,34 @@ Run `python <skill dir>/doctor.py` once on a new machine: it checks ffmpeg, Mani
 - **Eased motion:** `enter(mob)` for entrances, counters with `ValueTracker`, stamps with `FadeIn(scale=1.6)` and a sound.
 - **Cover:** held for 0.6 s and used as the thumbnail. Show the topic's name big plus the key visual, inside |y| < 6 (Instagram's 3:4 grid crop).
 
-## Workflow
+## Engines
+
+- **Remotion** (`<skill dir>/remotion/`): for UI and concept reels (chats, apps, agents, tools). Needs Node.js 18+. See "Remotion workflow" below.
+- **Manim** (`<skill dir>/kit/`, `new_video.py`): for maths and ML plots (curves, fits, training playback). See "Workflow" below.
+
+Same structure, voice, captions and checks either way.
+
+## Remotion workflow
+
+`<skill dir>/remotion/` holds `rv.py` (one command per step), `template/` (a working 4-scene demo reel), `STYLE.md` (layout zones, palette, motion presets, scene patterns mapped to components, sound cues, lessons; **read it before writing scenes**) and `<skill dir>/media/gallery.png` (every component drawn once; look at it to pick visuals). The component library is `template/src/ui.tsx`; `lib.tsx` holds timing (`at(scene, word, nth)`), palette and fonts; `Reel.tsx` draws the captions, the light wipe, the cover and the scene cuts from `reel.config.ts`.
+
+```bash
+python <skill dir>/remotion/rv.py new <folder> "<Topic Title>"   # template + fonts + npm install (or a link to REELKIT_NODE_MODULES)
+cd <folder>
+# 1. facts.md: the real sources and numbers first; illustrative bits listed as such
+# 2. SCRIPT in voice.py -> python voice.py; fix every pronunciation flag
+# 3. rv/src/Scenes.tsx (one component per SCRIPT key, timed with at()), rv/src/reel.config.ts, rv/src/Cover.tsx, cues.py
+python <skill dir>/remotion/rv.py draft                   # timings -> rv/src, tsc, sound mix, 0.4x render, build/contact.png (read it)
+python <skill dir>/remotion/rv.py final <Readable-Name>   # cover still, full render, mux with the embedded cover, VERIFY line
+python <skill dir>/remotion/rv.py publish <Readable-Name> # copy to Finished-Videos (never overwrites)
+```
+- The template's demo scenes and cover are examples: replace them, keep the patterns. Start every scene from a pattern in `STYLE.md` section 4.
+- A word spoken twice ("Now **a** question… Comment **A**") needs `at(scene, "a", 1)` and `w(scene, "a", 1)`.
+- Sound: `cues.py` maps words to `pop/tick/whoosh/chime/thud/flip` through `kit/rvmix.py`, which also makes the music bed, ducks it under the voice and normalises to −14 LUFS.
+- One shared install instead of ~400 MB per project: set `REELKIT_NODE_MODULES` to a folder **named `node_modules`** holding a Remotion 4.0.534 install; `rv.py` links each project to it. Before deleting a project, remove its `rv/node_modules` link first (`rmdir` on Windows, `rm` on the link elsewhere); a recursive delete through the link empties the shared install.
+- Preview without rendering: `npx remotion studio src/index.ts` in `rv/`. After changing `ui.tsx`, `rv.py gallery` redraws the gallery.
+
+## Workflow (Manim)
 
 1. **Pick the topic.** If asked for options, give 5 one-line ideas, each with the visual that carries it, and recommend one.
 2. **Scaffold** from the folder where videos should live:

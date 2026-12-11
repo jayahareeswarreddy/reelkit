@@ -3,10 +3,13 @@ __pycache__/
 .venv/
 .pytest_cache/
 # render and run output
-media/
+**/media/*
+!skills/reelkit/media/gallery.png
+node_modules/
 build/
 audio/
 timings.json
+!skills/reelkit/remotion/template/src/timings.json
 music.wav
 cover.png
 cover.jpg

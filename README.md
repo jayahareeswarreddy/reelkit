@@ -1,6 +1,6 @@
 # reelkit
 
-**Write a script, get a finished explainer reel.** reelkit is a Manim toolkit and an agent skill that turns narration plus a few scene functions into a 1080x1920 reel: a one-take voiceover with word-level timing, kinetic headline captions, real-UI motion graphics, music, sound effects and a loudness-normalised export with its cover built in.
+**Write a script, get a finished explainer reel.** reelkit is a Remotion + Manim toolkit and an agent skill that turns narration plus a few scenes into a 1080x1920 reel: a one-take voiceover with word-level timing, kinetic headline captions, real-UI motion graphics, music, sound effects and a loudness-normalised export with its cover built in.
 
 <p align="center"><img src="docs/demo.gif" width="300" alt="reelkit demo: a title card, a terminal showing the voice take, a light section with a keyword in a selection box, and a question typed into a comment box"></p>
 
@@ -44,7 +44,22 @@ claude plugin install reelkit@reelkit
 
 Then ask your agent for a reel: *"Make a reelkit explainer about vector databases"*. The skill tells it the workflow, the style rules and the kit reference.
 
-## Quick start by hand
+## Remotion engine (UI and concept reels)
+
+For reels made of chats, apps and diagrams, `skills/reelkit/remotion/` has a React component library (chat bubbles, app windows, code streams, terminals, loop rings, hub-and-spoke diagrams, polls, comment boxes, 36 icons), a working template reel and a one-command pipeline. It uses the same voice, captions, sound and checks as the Manim kit.
+
+<p align="center"><img src="skills/reelkit/media/gallery.png" width="560" alt="reelkit component gallery: question title, chat bubbles with stamps, steps and code, loop ring, paper source card with a donut chart, quote card, tiles and a permission dialog, poll and comment box, toasts and stamps, icon set"></p>
+
+```bash
+python reelkit/skills/reelkit/remotion/rv.py new vibe-coding "Vibe Coding"   # template + npm install
+cd vibe-coding && python voice.py                                           # one take + timings
+python ../reelkit/skills/reelkit/remotion/rv.py draft                       # sound mix, quick render, contact sheet
+python ../reelkit/skills/reelkit/remotion/rv.py final Vibe-Coding           # full render, cover embedded, verified
+```
+
+Needs Node.js 18+. Scenes time themselves to spoken words with `at("S1_Chat", "after")`. [`remotion/STYLE.md`](skills/reelkit/remotion/STYLE.md) maps common scene patterns to components.
+
+## Quick start by hand (Manim)
 
 ```bash
 python reelkit/skills/reelkit/new_video.py vector-db "Vector Databases"
@@ -74,10 +89,10 @@ class S1_Voice(Beat):
 
 reelkit's defaults follow what works in short-form explainers:
 
-- the **first sentence names the topic**, over a title card;
+- the **first sentence is a question that names the topic**, over a title card;
 - **a new visual every sentence** (every 2-3 s), real screens rather than abstract boxes;
 - **one accent colour per scene**, one light section in the middle;
-- a **fast voice** (+18%, about 190 words a minute), 40-45 s in total;
+- a clear voice at normal speed (about 180 words a minute), 40-45 s in total;
 - an ending that **asks the viewers a question**, acted out by typing into a comment box.
 
 The full rules, the workflow and the kit reference are in [`skills/reelkit/SKILL.md`](skills/reelkit/SKILL.md). Opening and ending patterns are in [`openings_endings.md`](skills/reelkit/openings_endings.md).
@@ -87,7 +102,9 @@ The full rules, the workflow and the kit reference are in [`skills/reelkit/SKILL
 ```
 skills/reelkit/
   SKILL.md            the agent skill: style rules, workflow, kit reference
-  kit/                voice, beat (timing + moves), style (palette + UI pieces), build, music, sfx, check
+  kit/                voice, beat (timing + moves), style (palette + UI pieces), build, music, sfx, check, rvmix (Remotion audio)
+  remotion/           rv.py pipeline, template/ (Remotion reel + component library), STYLE.md
+  media/gallery.png   every Remotion component drawn once
   template/           what new_video.py copies into a new reel
   examples/demo/      the reel in the GIF above
   assets/fonts/       Montserrat and Instrument Serif (SIL Open Font License)

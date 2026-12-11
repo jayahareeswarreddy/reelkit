@@ -2,6 +2,20 @@
 
 Every reel has an intro: a spoken entry line that names the topic, over a big title card with the topic's name. The entry line is different in every reel. Every reel starts and ends with its own lines. The opening is the line that decides whether someone keeps watching: make it a curiosity hook about the topic itself ("Ever wondered why…"), never a story about someone else (no "someone commented…"). Pick from these patterns, write words that fit the topic, check the log so a line is never reused, and add the new pair to the log after publishing.
 
+## Question-first intro
+The first spoken sentence is a strong question that names the topic, shown big on the title card; the next sentence answers it in plain words. Never the same form twice in a row, and never the retired "What is X? Let's understand." Forms to rotate (check the log for the last ones used):
+- "What actually is X?"  /  "What is X, really?"
+- "What does X really do?"
+- "Why is everyone suddenly talking about X?"
+- "How does X know / decide / find …?"
+- "What happens when you X?"
+- "Is X just … ?" (a myth framed as a question, answered no)
+- "What's the difference between X and Y?"
+- "Can X really …?"
+- "What's hiding inside X?"
+- "Where does X get its answers?"
+Visual: the question types or slams in large on the title card, the topic word lands in the blue highlight box with a pop, and the first visual answers the question.
+
 ## Opening patterns (first 2-3 s, spoken and on the title card)
 - **A surprising number:** "This model is 98% right, and it never saw these digits."
 - **A myth to bust:** "Logistic regression isn't regression. Wrong."

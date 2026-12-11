@@ -12,8 +12,8 @@ After recording, kit/pron.py has Whisper listen back and lists mispronounced wor
 import asyncio, json, pathlib, re, subprocess
 import edge_tts
 
-VOICE = "en-US-AndrewMultilingualNeural"
-RATE = "+18%"   # v2: ~190 words per minute, like the reference reel (was +5%)
+VOICE = "en-US-AndrewNeural"   # steady tone; the Multilingual voice drifted between sentences
+RATE = "+0%"    # normal speed (~180 wpm); +18% was too fast for beginners
 END_HOLD = 0.9  # seconds kept after the last word, so the ending can land
 
 # Pronunciation fixes: captions keep the original text, the voice gets these.
